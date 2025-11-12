@@ -1,0 +1,157 @@
+index.html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学習タイマー超集中</title>
+  <style>
+    body {
+      font-family: "Noto Sans JP", sans-serif;
+      background: linear-gradient(135deg, #2f3e46, #354f52);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .timer {
+      font-size: 3rem;
+      margin: 1rem 0;
+    }
+
+    select, button {
+      margin: 0.5rem;
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+    }
+
+    select {
+      background: #52796f;
+      color: white;
+    }
+
+    button {
+      background: #84a98c;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #95d5b2;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 10px;
+      font-size: 0.8rem;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h1>学習タイマー超集中</h1>
+
+  <label>集中（分）:</label>
+  <select id="focusTime">
+    <option>10</option>
+    <option selected>20</option>
+    <option>25</option>
+    <option>30</option>
+  </select>
+
+  <label>休憩（分）:</label>
+  <select id="breakTime">
+    <option>3</option>
+    <option selected>5</option>
+    <option>10</option>
+  </select>
+
+  <label>セット数:</label>
+  <select id="sets">
+    <option>1</option>
+    <option>3</option>
+    <option>6</option>
+    <option selected>8</option>
+    <option>12</option>
+  </select>
+
+  <div class="timer" id="timerDisplay">00:00</div>
+  <button id="startBtn">▶ 開始</button>
+
+  <audio id="focusEndSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+  <audio id="breakEndSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+
+  <footer>© 愛育塾 | 学習タイマー超集中</footer>
+
+  <script>
+    const focusTime = document.getElementById("focusTime");
+    const breakTime = document.getElementById("breakTime");
+    const sets = document.getElementById("sets");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startBtn = document.getElementById("startBtn");
+    const focusEndSound = document.getElementById("focusEndSound");
+    const breakEndSound = document.getElementById("breakEndSound");
+
+    let currentSet = 0;
+    let timer;
+    let isFocus = true;
+
+    function startTimer(minutes) {
+      let seconds = minutes * 60;
+      updateDisplay(seconds);
+
+      timer = setInterval(() => {
+        seconds--;
+        updateDisplay(seconds);
+        if (seconds <= 0) {
+          clearInterval(timer);
+          if (isFocus) {
+            focusEndSound.play();
+            isFocus = false;
+            startTimer(Number(breakTime.value));
+          } else {
+            breakEndSound.play();
+            isFocus = true;
+            currentSet++;
+            if (currentSet < Number(sets.value)) {
+              startTimer(Number(focusTime.value));
+            } else {
+              timerDisplay.textContent = "完了！";
+              startBtn.disabled = false;
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function updateDisplay(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    startBtn.addEventListener("click", () => {
+      startBtn.disabled = true;
+      currentSet = 0;
+      isFocus = true;
+      startTimer(Number(focusTime.value));
+    });
+  </script>
+</body>
+</html>
